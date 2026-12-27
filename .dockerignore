@@ -1,0 +1,39 @@
+# 1. Heavy dependencies & build artifacts
+node_modules/
+dist/
+build/
+.tmp/
+.cache/
+
+# 2. Framework & tool caches
+.vite/
+.vitepress/
+.eslintcache
+.npm/
+.yarn/
+.pnpm-store/
+
+# 3. Environment & sensitive configurations
+# *.env*
+*.log
+*.swp
+*.tsbuildinfo
+
+# 4. Testing frameworks
+coverage/
+jest/
+cypress/
+.nyc_output/
+
+# 5. Local development & IDE files
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 6. Docker configuration files
+Dockerfile
+.dockerignore
+docker-compose*.yml
