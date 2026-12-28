@@ -3,7 +3,7 @@ import type { Product } from '@/services/supabase/products/types';
 import useCartStore from '@/store/useCartStore';
 import PriceDisplay from '@/components/PriceDisplay/PriceDisplay';
 import QuantityInput from '@/components/Inputs/QuantityInput/QuantityInput';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/Buttons/Button/Button';
 import { useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
@@ -23,10 +23,12 @@ const CartItem = ({ item }: CartItemProps) => {
   const changeQuantity = useCartStore(state => state.changeQuantity);
 
   const [draftQuantity, setDraftQuantity] = useState(item.quantity);
+  const [prevQuantity, setPrevQuantity] = useState(item.quantity);
 
-  useEffect(() => {
+  if (prevQuantity !== item.quantity) {
+    setPrevQuantity(item.quantity);
     setDraftQuantity(item.quantity);
-  }, [item.quantity]);
+  }
 
   const handleDeleteItemFromCart = () => {
     removeItem(item.product);
