@@ -18,9 +18,11 @@ jobs:
           version: 11
           runtime: node@22
           cache: true
-      - name: setup project
+      - name: install dependencies
         run: pnpm i
       - name: run lint checker
         run: pnpm run lint
-      - name: Build project
+      - name: run tests
+        run: pnpm run test
+      - name: build
         run: pnpm run build
