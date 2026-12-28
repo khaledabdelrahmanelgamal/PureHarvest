@@ -1,0 +1,26 @@
+on:
+  pull_request:
+    branches:
+      - ci-cd
+  push:
+    branches:
+      - ci-cd
+
+jobs:
+  CI:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: setup pnpm
+        uses: pnpm/setup@v1
+        with:
+          version: 11
+          runtime: node@22
+          cache: true
+      - name: setup project
+        run: pnpm i
+      - name: run lint checker
+        run: pnpm run lint
+      - name: Build project
+        run: pnpm run build
