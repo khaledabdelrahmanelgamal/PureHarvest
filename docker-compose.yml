@@ -8,12 +8,14 @@ services:
     volumes:
       - /app/node_modules
       - .:/app
-    command: ['npm', 'run', 'dev']
+    command: ['pnpm', 'run', 'dev']
   test-web:
+    # only starts when asked for: docker compose up test-web
+    profiles: ['test']
     build:
       context: .
       dockerfile: Dockerfile.dev
     volumes:
       - /app/node_modules
       - .:/app
-    command: ['npm', 'run', 'test', '--', '--watch']
+    command: ['pnpm', 'run', 'test', '--watch']

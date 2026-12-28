@@ -1,14 +1,17 @@
-# build stage, to get the build folder
-FROM node:lts-alpine AS builder
+# build stage
+FROM node:22-alpine AS builder
 WORKDIR /app
 
-COPY package.json .
-RUN npm install
+RUN npm install -g pnpm@11
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile
+
 COPY . .
+RUN pnpm run build
 
-RUN npm run build
-
-
-# run stage, to serve the build folder using nginx
-FROM nginx
+# run stage
+FROM nginx:stable-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
+EXPOSE 80
