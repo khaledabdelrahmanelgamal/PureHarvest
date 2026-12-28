@@ -43,9 +43,11 @@ export const ProductList = ({
     }
   }, [debouncedSearch, search, onSearchChange]);
 
-  useEffect(() => {
+  const [prevSearch, setPrevSearch] = useState<string>(search);
+  if (prevSearch !== search) {
+    setPrevSearch(search);
     setSearchState(search);
-  }, [search]);
+  }
 
   const currentSort = `${sortBy}-${sortOrder}`;
 

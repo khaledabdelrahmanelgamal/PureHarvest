@@ -17,25 +17,27 @@ export default meta;
 
 type Story = StoryObj<StoryProps>;
 
-export const Default: Story = {
-  render: args => {
-    const [{ value }, updateArgs] = useArgs();
+const QuantityInputStory = (args: StoryProps) => {
+  const [{ value }, updateArgs] = useArgs();
 
-    return (
-      <QuantityInput
-        {...args}
-        value={value || 1}
-        onIncrease={() => {
-          updateArgs({ value: (value || 1) + 1 });
-          args.onIncrease();
-        }}
-        onDecrease={() => {
-          updateArgs({ value: Math.max(1, (value || 1) - 1) });
-          args.onDecrease();
-        }}
-      />
-    );
-  },
+  return (
+    <QuantityInput
+      {...args}
+      value={value || 1}
+      onIncrease={() => {
+        updateArgs({ value: (value || 1) + 1 });
+        args.onIncrease();
+      }}
+      onDecrease={() => {
+        updateArgs({ value: Math.max(1, (value || 1) - 1) });
+        args.onDecrease();
+      }}
+    />
+  );
+};
+
+export const Default: Story = {
+  render: args => <QuantityInputStory {...args} />,
   args: {
     value: 1,
   },

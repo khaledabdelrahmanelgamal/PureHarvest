@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import useAuthStore from '@/store/useAuthStore';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { wishlistKeys, wishlistsAPI } from '@/services/supabase/wishlists';
@@ -14,12 +14,14 @@ export const useProductWishlist = (product: Product) => {
   const location = useLocation();
   const user = useAuthStore(state => state.user);
   const [inWishlist, setInWishlist] = useState<boolean>(product.inWishlist || false);
+  const [prevInWishlist, setPrevInWishlist] = useState<boolean | undefined>(product.inWishlist);
   const [isUpdatingWishlist, setIsUpdatingWishlist] = useState<boolean>(false);
   const queryClient = useQueryClient();
 
-  useEffect(() => {
+  if (prevInWishlist !== product.inWishlist) {
+    setPrevInWishlist(product.inWishlist);
     setInWishlist(product.inWishlist || false);
-  }, [product.inWishlist]);
+  }
 
   const removeFromWishlistMutation = useMutation({
     mutationFn: async () => {

@@ -2,8 +2,7 @@ import { Button } from '@/components/Buttons/Button/Button';
 import { sectionContainer, sectionPaddingX } from '@/constants/global.styles';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { type EmblaCarouselType } from 'embla-carousel';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
 import TestimonailItem from './components/TestimonailItem/TestimonailItem';
 import { testimonials } from './contants/testimonials';
@@ -20,27 +19,29 @@ const ClientTestimonailSection = () => {
     containScroll: 'trimSnaps',
   });
 
-  const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
-  const [nextBtnDisabled, setNextBtnDisabled] = useState(true);
-
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
 
-  const onSelect = useCallback((emblaApi: EmblaCarouselType) => {
-    setPrevBtnDisabled(!emblaApi.canScrollPrev());
-    setNextBtnDisabled(!emblaApi.canScrollNext());
-  }, []);
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!emblaApi) return () => {};
+      emblaApi.on('reInit', onChange).on('select', onChange);
+      return () => {
+        emblaApi.off('reInit', onChange).off('select', onChange);
+      };
+    },
+    [emblaApi],
+  );
 
-  useEffect(() => {
-    if (!emblaApi) return;
-
-    onSelect(emblaApi);
-    emblaApi.on('reInit', onSelect).on('select', onSelect);
-    return () => {
-      emblaApi.off('reInit', onSelect).off('select', onSelect);
-    };
-  }, [emblaApi, onSelect]);
-
+  // sync a state with external data
+  const prevBtnDisabled = !useSyncExternalStore(
+    subscribe,
+    () => emblaApi?.canScrollPrev() ?? false,
+  );
+  const nextBtnDisabled = !useSyncExternalStore(
+    subscribe,
+    () => emblaApi?.canScrollNext() ?? false,
+  );
   const testimonialItems = useMemo(
     () =>
       testimonials.map(testimonial => (
