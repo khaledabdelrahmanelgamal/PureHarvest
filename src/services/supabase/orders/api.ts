@@ -62,8 +62,26 @@ export const ordersAPI = {
     total: number;
     paymentMethod: PaymentMethod;
     notes?: string;
-    billing: any;
-    shipping: any;
+    billing: {
+      firstName: string;
+      lastName: string;
+      address: string;
+      country: string;
+      state: string;
+      zipCode: string;
+      email: string;
+      phone: string;
+    };
+    shipping: {
+      firstName: string;
+      lastName: string;
+      address: string;
+      country: string;
+      state: string;
+      zipCode: string;
+      email: string;
+      phone: string;
+    };
     items: {
       productId: string;
       productName: string;

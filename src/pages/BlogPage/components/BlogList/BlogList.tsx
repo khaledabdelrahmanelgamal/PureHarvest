@@ -37,9 +37,11 @@ export const BlogList = ({
     onFilterChange('search', debouncedSearch);
   }, [debouncedSearch]);
 
-  useEffect(() => {
+  const [prevSearch, setPrevSearch] = useState<string>(search);
+  if (prevSearch !== search) {
+    setPrevSearch(search);
     setSearchState(search);
-  }, [search]);
+  }
 
   const sortOptions = [
     { label: t('sortLatest', 'Latest'), value: 'published_at' },

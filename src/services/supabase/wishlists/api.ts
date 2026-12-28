@@ -58,7 +58,14 @@ export const wishlistsAPI = {
 
     if (error) return { data: null, error: { message: error.message } };
 
-    const mappedData = (data || []).map((item: any) => ({
+    interface SupabaseWishlistRow {
+      user_id: string;
+      product_id: string;
+      created_at: string;
+      products: Parameters<typeof mapSupabaseProductToProduct>[0] | null;
+    }
+
+    const mappedData = ((data || []) as unknown as SupabaseWishlistRow[]).map(item => ({
       userId: item.user_id,
       productId: item.product_id,
       createdAt: item.created_at,
