@@ -27,5 +27,4 @@ dist-ssr
 storybook-static
 
 # env
-*.env
-.env.*
+.env
