@@ -35,5 +35,6 @@ Thumbs.db
 
 # 6. Docker configuration files
 Dockerfile
+Dockerfile.dev
 .dockerignore
 docker-compose*.yml
