@@ -64,3 +64,42 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.ecr.outputs.registry }}/khaledabdelrahman/pureharvest:${{ github.sha }}
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    concurrency:
+      group: deploy-pureharvest
+    steps:
+      # 1. take the AWS role
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # 2. read the current recipe and put the new image in it
+      - uses: aws-actions/amazon-ecs-render-task-definition@v1
+        id: render
+        with:
+          task-definition-family: pureharvest
+          container-name: web
+          image: 387100404187.dkr.ecr.us-east-1.amazonaws.com/khaledabdelrahman/pureharvest:${{ github.sha }}
+
+      # 3. save the new version and update the service
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        id: ecs
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: pureharvest
+          service: pureharvest
+          wait-for-service-stability: true
+
+      # 4. make sure the new version is really the one running
+      - name: verify deployment
+        run: |
+          RUNNING=$(aws ecs describe-services --cluster pureharvest --services pureharvest \
+            --query 'services[0].taskDefinition' --output text)
+          echo "running: $RUNNING"
+          [ "$RUNNING" = "${{ steps.ecs.outputs.task-definition-arn }}" ]
